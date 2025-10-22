@@ -1,0 +1,56 @@
+﻿@page "/"
+
+<PageTitle>Home</PageTitle>
+
+<h1>User Management App</h1>
+
+<p>Aplicación de gestión de usuarios desarrollada con Blazor WebAssembly (frontend) y ASP.NET Core Web API (backend). Permite autenticación JWT y operaciones CRUD sobre la entidad Usuario.</p>
+
+<h2>Descripción del proyecto</h2>
+<p>Aplicación SPA que comunica frontend y backend mediante API RESTful. El frontend guarda el token JWT en localStorage y lo usa para autorizar peticiones.</p>
+
+<h2>Tecnologías y frameworks</h2>
+
+<h3>Frontend</h3>
+<ul>
+  <li>Blazor WebAssembly (.NET 7/8)</li>
+  <li>Blazored.LocalStorage (almacenamiento del token JWT)</li>
+  <li>HttpClient para peticiones HTTP</li>
+  <li>EditForm / InputText para formularios y validaciones básicas</li>
+</ul>
+
+<h3>Backend</h3>
+<ul>
+  <li>ASP.NET Core Web API (.NET 8)</li>
+  <li>JWT Authentication (Microsoft.IdentityModel.Tokens)</li>
+  <li>Middleware: logging, manejo global de errores, autenticación</li>
+  <li>CORS configurado para permitir comunicación desde el frontend</li>
+</ul>
+
+<h2>Arquitectura y patrón de diseño</h2>
+<ul>
+  <li>Cliente-servidor desacoplado: proyectos frontend y backend independientes.</li>
+  <li>SPA utilizando Blazor WebAssembly para navegación sin recargas.</li>
+  <li>Patrón token-based (JWT) para seguridad.</li>
+  <li>Servicios en Blazor (UserService) que abstraen llamadas HTTP.</li>
+  <li>Componentes reutilizables (modales para CRUD).</li>
+</ul>
+
+<h2>Flujo de uso</h2>
+<ol>
+  <li>Acceder a /login y enviar credenciales (admin/1234) a <code>api/auth/login</code>.</li>
+  <li>Si las credenciales son válidas, la API devuelve un JWT que se guarda en localStorage.</li>
+  <li>El frontend añade el token a las cabeceras Authorization en peticiones posteriores.</li>
+  <li>Usuarios autenticados pueden acceder a /users para crear, editar y eliminar usuarios.</li>
+</ol>
+
+<h2>Buenas prácticas y metodología</h2>
+<ul>
+  <li>Separation of Concerns y Single Responsibility Principle.</li>
+  <li>Endpoints RESTful claros (GET, POST, PUT, DELETE).</li>
+  <li>Validación y manejo de errores en backend y frontend.</li>
+  <li>Uso de CORS y protecciones básicas de seguridad para APIs.</li>
+</ul>
+
+<h2>Conclusión</h2>
+<p>Proyecto demostrativo de desarrollo full-stack con .NET, integrando Blazor con APIs REST y autenticación JWT. Adecuado como ejemplo profesional para un portafolio.</p>

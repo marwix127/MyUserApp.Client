@@ -1,0 +1,196 @@
+@page "/users"
+@inject UserService UserService
+@inject Blazored.LocalStorage.ILocalStorageService LocalStorage
+@inject NavigationManager Navigation
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Components.Forms
+
+<h3>Gestión de Usuarios</h3>
+
+@if (!isLoggedIn)
+{
+    <div class="alert alert-warning">
+        ⚠️ No estás logueado. Por favor, <a href="/login">inicia sesión</a> para ver los usuarios.
+    </div>
+}
+else if (users == null)
+{
+    <p>Cargando...</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Email</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var u in users)
+        {
+            <tr>
+                <td>@u.Id</td>
+                <td>@u.Name</td>
+                <td>@u.Email</td>
+                <td>
+                    <button class="btn btn-warning btn-sm" @onclick="() => Edit(u)">Editar</button>
+                    <button class="btn btn-danger btn-sm" @onclick="() => Delete(u.Id)">Eliminar</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <div class="mt-2">
+        <button class="btn btn-success" @onclick="OpenCreateModal">+ Crear usuario</button>
+    </div>
+}
+
+@if (isEditModalOpen && editingUser != null)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Usuario</h5>
+                    <button type="button" class="btn-close" aria-label="Close" @onclick="CloseModal"></button>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="editingUser" OnValidSubmit="SaveEdit">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+                            <InputText class="form-control" @bind-Value="editingUser.Name" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <InputText class="form-control" @bind-Value="editingUser.Email" />
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button type="button" class="btn btn-secondary me-2" @onclick="CloseModal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (isCreateModalOpen)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal d-block" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Crear Usuario</h5>
+                    <button type="button" class="btn-close" aria-label="Close" @onclick="CloseCreateModal"></button>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="newUser" OnValidSubmit="SaveCreate">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+                            <InputText class="form-control" @bind-Value="newUser.Name" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <InputText class="form-control" @bind-Value="newUser.Email" />
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button type="button" class="btn btn-secondary me-2" @onclick="CloseCreateModal">Cancelar</button>
+                            <button type="submit" class="btn btn-success">Crear</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    List<UserDTO>? users;
+    bool isLoggedIn = false;
+
+    // Modal edición
+    bool isEditModalOpen = false;
+    UserDTO? editingUser;
+
+    // Modal creación
+    bool isCreateModalOpen = false;
+    UserDTO newUser = new UserDTO();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Comprobar token
+        var token = await LocalStorage.GetItemAsync<string>("authToken");
+        if (string.IsNullOrEmpty(token))
+        {
+            isLoggedIn = false;
+            return;
+        }
+
+        isLoggedIn = true;
+
+        // Establecer token en el servicio para llamadas HTTP
+        UserService.SetAuthorizationToken(token);
+
+        // Cargar usuarios
+        users = await UserService.GetUsersAsync();
+    }
+
+    private void Edit(UserDTO user)
+    {
+        editingUser = new UserDTO
+        {
+            Id = user.Id,
+            Name = user.Name,
+            Email = user.Email
+        };
+        isEditModalOpen = true;
+    }
+
+    private async Task SaveEdit()
+    {
+        if (editingUser == null) return;
+
+        await UserService.UpdateUserAsync(editingUser);
+
+        users = await UserService.GetUsersAsync();
+        CloseModal();
+    }
+
+    private void CloseModal()
+    {
+        isEditModalOpen = false;
+        editingUser = null;
+    }
+
+    private async Task Delete(int id)
+    {
+        await UserService.DeleteUserAsync(id);
+        users = await UserService.GetUsersAsync();
+    }
+
+    private void OpenCreateModal()
+    {
+        newUser = new UserDTO();
+        isCreateModalOpen = true;
+    }
+
+    private async Task SaveCreate()
+    {
+        await UserService.CreateUserAsync(newUser);
+        users = await UserService.GetUsersAsync();
+        CloseCreateModal();
+    }
+
+    private void CloseCreateModal()
+    {
+        isCreateModalOpen = false;
+        newUser = newUser = new UserDTO();
+    }
+}

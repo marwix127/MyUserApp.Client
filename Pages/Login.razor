@@ -1,0 +1,99 @@
+@page "/login"
+@inject HttpClient Http
+@inject Blazored.LocalStorage.ILocalStorageService LocalStorage
+@inject NavigationManager Navigation
+
+<h3 class="mb-3">Iniciar sesión</h3>
+
+@if (isLoggedIn)
+{
+    <div class="alert alert-success">
+        ✅ Ya has iniciado sesión. <a href="/users">Ir a la página de usuarios</a>
+    </div>
+}
+else
+{
+    <div class="card p-4 shadow-sm" style="max-width: 400px;">
+        <div class="form-group mb-3">
+            <label>Usuario</label>
+            <input @bind="username" class="form-control" placeholder="Introduce tu usuario" />
+        </div>
+
+        <div class="form-group mb-3">
+            <label>Contraseña</label>
+            <input @bind="password" type="password" class="form-control" placeholder="Introduce tu contraseña" />
+        </div>
+
+        <button class="btn btn-primary w-100" @onclick="LoginAsync" disabled="@isLoading">
+            @(isLoading ? "Iniciando sesión..." : "Entrar")
+        </button>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-danger mt-3">@errorMessage</div>
+        }
+    </div>
+}
+
+@code {
+    private string username = "";
+    private string password = "";
+    private bool isLoading = false;
+    private string? errorMessage;
+    private bool isLoggedIn = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var token = await LocalStorage.GetItemAsync<string>("authToken");
+        if (!string.IsNullOrEmpty(token))
+        {
+            isLoggedIn = true;
+            // Opcional: redirigir automáticamente
+            // Navigation.NavigateTo("/users");
+        }
+    }
+
+    private async Task LoginAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        var request = new { Username = username, Password = password };
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync("http://localhost:5216/api/auth/login", request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var data = await response.Content.ReadFromJsonAsync<LoginResponse>();
+                if (data?.Token != null)
+                {
+                    await LocalStorage.SetItemAsync("authToken", data.Token);
+
+                    // Establecer header Authorization globalmente
+                    Http.DefaultRequestHeaders.Authorization =
+                        new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", data.Token);
+
+                    Navigation.NavigateTo("/users"); // Redirige a página protegida
+                }
+            }
+            else
+            {
+                errorMessage = "Usuario o contraseña incorrectos.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error de conexión con el servidor.";
+            Console.WriteLine(ex.Message);
+        }
+
+        isLoading = false;
+    }
+
+    private class LoginResponse
+    {
+        public string? Token { get; set; }
+    }
+}
