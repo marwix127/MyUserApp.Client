@@ -10,11 +10,6 @@ public class UserService
         _http = http;
     }
 
-       public void SetAuthorizationToken(string token)
-    {
-        _http.DefaultRequestHeaders.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
-    }
     public async Task<List<UserDTO>> GetUsersAsync()
         => await _http.GetFromJsonAsync<List<UserDTO>>("api/users") ?? new List<UserDTO>();
 

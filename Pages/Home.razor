@@ -2,6 +2,9 @@
 
 <PageTitle>Home</PageTitle>
 
+@inject Blazored.LocalStorage.ILocalStorageService LocalStorage
+@inject NavigationManager Navigation
+
 <h1>User Management App</h1>
 
 <p>Aplicación de gestión de usuarios desarrollada con Blazor WebAssembly (frontend) y ASP.NET Core Web API (backend). Permite autenticación JWT y operaciones CRUD sobre la entidad Usuario.</p>
@@ -54,3 +57,6 @@
 
 <h2>Conclusión</h2>
 <p>Proyecto demostrativo de desarrollo full-stack con .NET, integrando Blazor con APIs REST y autenticación JWT. Adecuado como ejemplo profesional para un portafolio.</p>
+
+@code {
+}

@@ -46,6 +46,7 @@ else
 
     <div class="mt-2">
         <button class="btn btn-success" @onclick="OpenCreateModal">+ Crear usuario</button>
+        <button class="btn btn-secondary ms-2" @onclick="Logout">Cerrar sesión</button>
     </div>
 }
 
@@ -127,6 +128,7 @@ else
     {
         // Comprobar token
         var token = await LocalStorage.GetItemAsync<string>("authToken");
+        Console.WriteLine($"Token from storage: {token}");
         if (string.IsNullOrEmpty(token))
         {
             isLoggedIn = false;
@@ -135,11 +137,17 @@ else
 
         isLoggedIn = true;
 
-        // Establecer token en el servicio para llamadas HTTP
-        UserService.SetAuthorizationToken(token);
-
         // Cargar usuarios
-        users = await UserService.GetUsersAsync();
+        try
+        {
+            users = await UserService.GetUsersAsync();
+            Console.WriteLine($"Users loaded: {users?.Count ?? 0}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading users: {ex.Message}");
+            users = null;
+        }
     }
 
     private void Edit(UserDTO user)
@@ -192,5 +200,10 @@ else
     {
         isCreateModalOpen = false;
         newUser = newUser = new UserDTO();
+    }
+    private async Task Logout()
+    {
+        await LocalStorage.RemoveItemAsync("authToken");
+        Navigation.NavigateTo("/");
     }
 }
